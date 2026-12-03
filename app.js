@@ -296,23 +296,22 @@ function commImageUrl(card, i) {
   return commCache.get(k);
 }
 async function saveCommImages(card) {
-  const files = card.images.map((img) => new File([b64ToBytes(img.data)], img.name, { type: img.mime }));
-  // 共有で端末に渡す（Android は「画像を保存」や YouTube アプリへ直接渡せる）。できない端末は1枚ずつ保存
-  if (navigator.canShare && navigator.canShare({ files })) {
-    try {
-      await navigator.share({ files });
-      return;
-    } catch (e) {
-      if (e.name === "AbortError") return;
-    }
-  }
-  card.images.forEach((img, i) => {
-    const a = el("a", { href: commImageUrl(card, i), download: img.name });
+  // 2026-12-03 ユーザー「画像をどこに保存すればいいかわからない」→ 共有の画面を出さず、スマホの「ダウンロード」へ直接保存する。
+  // YouTube の画像選びでは「最近」の一番上に出る（Google フォトでは「ライブラリ」→「Download」）
+  for (let i = 0; i < card.images.length; i++) {
+    const a = el("a", { href: commImageUrl(card, i), download: card.images[i].name });
     document.body.append(a);
     a.click();
     a.remove();
-  });
-  toast(`画像 ${card.images.length} 枚を保存しました（番号の順に選んでください）`);
+    await new Promise((r) => setTimeout(r, 400));   // 続けて保存すると止められることがあるので少しあける
+  }
+  toast(`画像 ${card.images.length} 枚を「ダウンロード」に保存しました。YouTube の画像選びで「最近」の上に出ます（1 から順に選ぶ）`);
+}
+async function shareCommImages(card) {
+  // 予備: 共有の画面で、ほかのアプリへ直接渡す
+  const files = card.images.map((img) => new File([b64ToBytes(img.data)], img.name, { type: img.mime }));
+  if (!(navigator.canShare && navigator.canShare({ files }))) return toast("この端末では共有できません");
+  try { await navigator.share({ files }); } catch (e) { if (e.name !== "AbortError") toast("共有できませんでした"); }
 }
 async function copyText(text) {
   try {
@@ -389,6 +388,8 @@ function viewCommCard(card, open) {
     el("p", { class: "sub" }, `① 画像 ${card.images.length} 枚を保存 → ② 本文をコピー → ③ YouTube アプリで投稿（画像は 1 から順に選ぶ）`),
     grid,
     el("button", { onclick: () => saveCommImages(card) }, `① 画像 ${card.images.length} 枚を保存`),
+    el("p", { class: "sub" }, "保存先はスマホの「ダウンロード」です。選ぶ場所はなく、押すだけで保存されます。初めてのときに「複数のファイルをダウンロード」と聞かれたら「許可」を押してください。"),
+    el("button", { class: "second", onclick: () => shareCommImages(card) }, "（予備）共有でほかのアプリに渡す"),
     el("div", { class: "quote" }, card.body),
     el("button", { onclick: async () => toast((await copyText(card.body)) ? "本文をコピーしました" : "コピーできませんでした") }, "② 本文をコピー"),
     el("a", { class: "btn second", href: "https://www.youtube.com/", target: "_blank", rel: "noopener" }, "③ YouTube を開く"),
