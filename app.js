@@ -399,6 +399,8 @@ function viewCommCard(card, open) {
 function viewCommunity() {
   const cards = state.comm?.cards ?? [];
   const wrap = el("div", {});
+  // 作品の URL と自分で用意した画像を PC へ送る画面（2027-01-02）
+  wrap.append(el("a", { class: "btn second", href: "make.html" }, "＋ 作品の投稿を作る（URL と画像を PC へ送る）"));
   if (!cards.length) {
     wrap.append(el("section", { class: "card" }, el("h2", {}, "コミュニティのカードはまだありません"),
       el("p", { class: "sub" }, "PC で下書きを作ると、夜の作業でここへ届きます。")));

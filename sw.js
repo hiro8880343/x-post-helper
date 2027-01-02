@@ -1,5 +1,5 @@
-const CACHE = "x-helper-v5";
-const FILES = ["./", "index.html", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const CACHE = "x-helper-v6";
+const FILES = ["./", "index.html", "app.js", "make.html", "make.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
